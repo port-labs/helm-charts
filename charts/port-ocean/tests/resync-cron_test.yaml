@@ -96,3 +96,104 @@ tests:
             secretRef:
               name: rate-limiter-credentials
               optional: true
+
+  - it: omits scheduling fields when neither top-level nor cron values are set
+    values:
+      - values/hybrid-cron.yaml
+    asserts:
+      - notExists:
+          path: spec.jobTemplate.spec.template.spec.nodeSelector
+      - notExists:
+          path: spec.jobTemplate.spec.template.spec.tolerations
+      - notExists:
+          path: spec.jobTemplate.spec.template.spec.affinity
+
+  - it: falls back to top-level nodeSelector, tolerations, and affinity when workload.cron overrides are empty
+    values:
+      - values/hybrid-cron.yaml
+    set:
+      nodeSelector:
+        pool: general
+      tolerations:
+        - key: workload
+          operator: Equal
+          value: general
+          effect: NoSchedule
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: tier
+                    operator: In
+                    values:
+                      - general
+    asserts:
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.nodeSelector
+          value:
+            pool: general
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.tolerations
+          value:
+            - key: workload
+              operator: Equal
+              value: general
+              effect: NoSchedule
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].values[0]
+          value: general
+
+  - it: overrides top-level nodeSelector, tolerations, and affinity with workload.cron settings
+    values:
+      - values/hybrid-cron.yaml
+    set:
+      nodeSelector:
+        pool: general
+      tolerations:
+        - key: workload
+          operator: Equal
+          value: general
+          effect: NoSchedule
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: tier
+                    operator: In
+                    values:
+                      - general
+      workload:
+        cron:
+          nodeSelector:
+            pool: cron
+          tolerations:
+            - key: workload
+              operator: Equal
+              value: cron
+              effect: NoSchedule
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                  - matchExpressions:
+                      - key: tier
+                        operator: In
+                        values:
+                          - cron
+    asserts:
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.nodeSelector
+          value:
+            pool: cron
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.tolerations
+          value:
+            - key: workload
+              operator: Equal
+              value: cron
+              effect: NoSchedule
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].values[0]
+          value: cron
