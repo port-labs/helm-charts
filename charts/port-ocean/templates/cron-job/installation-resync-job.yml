@@ -64,7 +64,8 @@ spec:
       hostAliases:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- with .Values.nodeSelector }}
+      {{- $cronNodeSelector := include "port-ocean.cron.nodeSelectorYaml" . | fromYaml }}
+      {{- with $cronNodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
       {{- end }}

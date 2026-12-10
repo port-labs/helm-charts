@@ -12,3 +12,11 @@ Supports optional custom naming via workload.cron.initContainer.serviceAccount.n
 {{- include "port-ocean.resourceName" (list $root $suffix) -}}
 {{- end -}}
 {{- end }}
+
+{{/*
+Node selector for CronJob pods: workload.cron.nodeSelector when set, otherwise top-level nodeSelector.
+*/}}
+{{- define "port-ocean.cron.nodeSelectorYaml" -}}
+{{- $nodeSelector := .Values.workload.cron.nodeSelector | default .Values.nodeSelector -}}
+{{- toYaml $nodeSelector -}}
+{{- end }}

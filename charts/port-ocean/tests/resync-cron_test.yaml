@@ -96,3 +96,18 @@ tests:
             secretRef:
               name: rate-limiter-credentials
               optional: true
+
+  - it: uses workload.cron.nodeSelector when set
+    values:
+      - values/hybrid-cron.yaml
+    set:
+      nodeSelector:
+        kubernetes.io/os: linux
+      workload.cron.nodeSelector:
+        karpenter.sh/nodepool: ocean-saas-integrations-cron-node-pool
+    asserts:
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.nodeSelector["karpenter.sh/nodepool"]
+          value: ocean-saas-integrations-cron-node-pool
+      - notExists:
+          path: spec.jobTemplate.spec.template.spec.nodeSelector["kubernetes.io/os"]
