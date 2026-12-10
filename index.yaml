@@ -906,6 +906,23 @@ entries:
     version: 0.1.0
   port-k8s-exporter:
   - apiVersion: v2
+    appVersion: 0.8.2
+    created: "2026-12-10T17:23:47.136849854Z"
+    description: A Helm chart for Port Kubernetes Exporter
+    digest: 063eeca9c787616d81a0b26cd1685fd9c8d6b8914f43b75f5ce71032c6ec2f11
+    home: https://getport.io/
+    icon: https://port-graphical-assets.s3.eu-west-1.amazonaws.com/Port+Logo.svg
+    maintainers:
+    - email: support@getport.io
+      name: Port
+    name: port-k8s-exporter
+    sources:
+    - https://github.com/port-labs/port-k8s-exporter
+    type: application
+    urls:
+    - https://github.com/port-labs/helm-charts/releases/download/port-k8s-exporter-0.4.2/port-k8s-exporter-0.4.2.tgz
+    version: 0.4.2
+  - apiVersion: v2
     appVersion: 0.8.1
     created: "2026-11-02T15:43:05.758401112Z"
     description: A Helm chart for Port Kubernetes Exporter
@@ -5453,4 +5470,4 @@ entries:
     urls:
     - https://github.com/port-labs/helm-charts/releases/download/port-ocean-0.1.0/port-ocean-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-04T00:46:44.198013984Z"
+generated: "2026-12-10T17:23:47.137281845Z"
