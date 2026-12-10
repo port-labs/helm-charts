@@ -271,17 +271,9 @@ spec:
           hostAliases:
             {{- toYaml . | nindent 12 }}
           {{- end }}
-          {{- $cronNodeSelector := include "port-ocean.cron.nodeSelectorYaml" . | fromYaml }}
-          {{- with $cronNodeSelector }}
-          nodeSelector:
-            {{- toYaml . | nindent 12 }}
-          {{- end }}
+          {{- include "port-ocean.cron.podScheduling" . | nindent 10 }}
           {{- with .Values.affinity }}
           affinity:
-            {{- toYaml . | nindent 12 }}
-          {{- end }}
-          {{- with .Values.tolerations }}
-          tolerations:
             {{- toYaml . | nindent 12 }}
           {{- end }}
 {{- end }}

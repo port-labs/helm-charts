@@ -73,3 +73,16 @@ tests:
       - equal:
           path: metadata.name
           value: ocean-github-test-id-probe-cron
+
+  - it: keeps top-level nodeSelector when workload.cron.nodeSelector is set
+    values:
+      - values/probe-enabled.yaml
+    set:
+      nodeSelector:
+        karpenter.sh/nodepool: ocean-saas-integrations-node-pool
+      workload.cron.nodeSelector:
+        karpenter.sh/nodepool: ocean-saas-integrations-cron-node-pool
+    asserts:
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.nodeSelector["karpenter.sh/nodepool"]
+          value: ocean-saas-integrations-node-pool

@@ -74,8 +74,11 @@ workload:
     # Extra containers injected into the CronJob pod alongside the integration container.
     # Rendered via tpl — Helm template directives ({{ }}) are resolved in sub-chart context.
     extraContainers: []
-    # CronJob-only nodeSelector; falls back to top-level nodeSelector when unset or empty.
+    # CronJob-only nodeSelector / tolerations (resync + incremental CronJobs).
+    # Falls back to the top-level keys when unset or empty. Does not apply to
+    # Deployment, live-events, actions-processor, probe, or install/upgrade Jobs.
     nodeSelector: { }
+    tolerations: []
 
 resources:
   requests:

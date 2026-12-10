@@ -14,9 +14,18 @@ Supports optional custom naming via workload.cron.initContainer.serviceAccount.n
 {{- end }}
 
 {{/*
-Node selector for CronJob pods: workload.cron.nodeSelector when set, otherwise top-level nodeSelector.
+CronJob-only pod scheduling. Uses workload.cron.nodeSelector / workload.cron.tolerations
+when set; otherwise falls back to the top-level values. Indent the include with nindent 10.
 */}}
-{{- define "port-ocean.cron.nodeSelectorYaml" -}}
+{{- define "port-ocean.cron.podScheduling" -}}
 {{- $nodeSelector := .Values.workload.cron.nodeSelector | default .Values.nodeSelector -}}
-{{- toYaml $nodeSelector -}}
+{{- $tolerations := .Values.workload.cron.tolerations | default .Values.tolerations -}}
+{{- with $nodeSelector }}
+nodeSelector:
+  {{- toYaml . | nindent 2 }}
+{{- end }}
+{{- with $tolerations }}
+tolerations:
+  {{- toYaml . | nindent 2 }}
+{{- end }}
 {{- end }}

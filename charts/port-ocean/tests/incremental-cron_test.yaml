@@ -63,3 +63,24 @@ tests:
       - equal:
           path: spec.jobTemplate.spec.template.metadata.labels["ocean.port.io/org-tier"]
           value: ENTERPRISE
+
+  - it: uses workload.cron.nodeSelector and tolerations when set
+    values:
+      - values/hybrid-cron.yaml
+    set:
+      incrementalSync.enabled: true
+      nodeSelector:
+        karpenter.sh/nodepool: ocean-saas-integrations-node-pool
+      workload.cron.nodeSelector:
+        karpenter.sh/nodepool: ocean-saas-integrations-cron-node-pool
+      workload.cron.tolerations[0].key: target-group/ocean-cron
+      workload.cron.tolerations[0].operator: Equal
+      workload.cron.tolerations[0].value: "true"
+      workload.cron.tolerations[0].effect: NoSchedule
+    asserts:
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.nodeSelector["karpenter.sh/nodepool"]
+          value: ocean-saas-integrations-cron-node-pool
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.tolerations[0].key
+          value: target-group/ocean-cron

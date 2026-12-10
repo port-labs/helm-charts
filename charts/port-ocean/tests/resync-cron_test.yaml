@@ -97,17 +97,30 @@ tests:
               name: rate-limiter-credentials
               optional: true
 
-  - it: uses workload.cron.nodeSelector when set
+  - it: uses workload.cron.nodeSelector and tolerations when set
     values:
       - values/hybrid-cron.yaml
     set:
       nodeSelector:
-        kubernetes.io/os: linux
+        karpenter.sh/nodepool: ocean-saas-integrations-node-pool
+      tolerations[0].key: target-group/ocean
+      tolerations[0].operator: Equal
+      tolerations[0].value: "true"
+      tolerations[0].effect: NoSchedule
       workload.cron.nodeSelector:
         karpenter.sh/nodepool: ocean-saas-integrations-cron-node-pool
+      workload.cron.tolerations[0].key: target-group/ocean-cron
+      workload.cron.tolerations[0].operator: Equal
+      workload.cron.tolerations[0].value: "true"
+      workload.cron.tolerations[0].effect: NoSchedule
     asserts:
       - equal:
           path: spec.jobTemplate.spec.template.spec.nodeSelector["karpenter.sh/nodepool"]
           value: ocean-saas-integrations-cron-node-pool
-      - notExists:
-          path: spec.jobTemplate.spec.template.spec.nodeSelector["kubernetes.io/os"]
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.tolerations[0].key
+          value: target-group/ocean-cron
+      - notContains:
+          path: spec.jobTemplate.spec.template.spec.tolerations
+          content:
+            key: target-group/ocean

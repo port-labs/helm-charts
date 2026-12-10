@@ -90,3 +90,16 @@ tests:
             secretRef:
               name: rate-limiter-credentials
               optional: true
+
+  - it: keeps top-level nodeSelector when workload.cron.nodeSelector is set
+    values:
+      - values/hybrid-cron.yaml
+    set:
+      nodeSelector:
+        karpenter.sh/nodepool: ocean-saas-integrations-node-pool
+      workload.cron.nodeSelector:
+        karpenter.sh/nodepool: ocean-saas-integrations-cron-node-pool
+    asserts:
+      - equal:
+          path: spec.template.spec.nodeSelector["karpenter.sh/nodepool"]
+          value: ocean-saas-integrations-node-pool
