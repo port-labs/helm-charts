@@ -108,10 +108,10 @@ tests:
       - values/single.yaml
     set:
       nodeSelector:
-        karpenter.sh/nodepool: ocean-saas-integrations-node-pool
+        karpenter.sh/nodepool: app-node-pool
       workload.cron.nodeSelector:
-        karpenter.sh/nodepool: ocean-saas-integrations-cron-node-pool
+        karpenter.sh/nodepool: cron-node-pool
     asserts:
       - equal:
           path: spec.template.spec.nodeSelector["karpenter.sh/nodepool"]
-          value: ocean-saas-integrations-node-pool
+          value: app-node-pool

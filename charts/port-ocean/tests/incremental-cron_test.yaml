@@ -70,17 +70,17 @@ tests:
     set:
       incrementalSync.enabled: true
       nodeSelector:
-        karpenter.sh/nodepool: ocean-saas-integrations-node-pool
+        karpenter.sh/nodepool: app-node-pool
       workload.cron.nodeSelector:
-        karpenter.sh/nodepool: ocean-saas-integrations-cron-node-pool
-      workload.cron.tolerations[0].key: target-group/ocean-cron
+        karpenter.sh/nodepool: cron-node-pool
+      workload.cron.tolerations[0].key: dedicated/cron
       workload.cron.tolerations[0].operator: Equal
       workload.cron.tolerations[0].value: "true"
       workload.cron.tolerations[0].effect: NoSchedule
     asserts:
       - equal:
           path: spec.jobTemplate.spec.template.spec.nodeSelector["karpenter.sh/nodepool"]
-          value: ocean-saas-integrations-cron-node-pool
+          value: cron-node-pool
       - equal:
           path: spec.jobTemplate.spec.template.spec.tolerations[0].key
-          value: target-group/ocean-cron
+          value: dedicated/cron
