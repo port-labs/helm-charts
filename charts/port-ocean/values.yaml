@@ -56,6 +56,11 @@ workload:
   cron:
     # Extra pod template annotations for the CronJob only (merged with podAnnotations; cron wins on duplicate keys).
     annotations: { }
+    # Optional scheduling overrides for cron workloads (resync CronJob, incremental-sync CronJob, install/upgrade Job).
+    # When non-empty, each overrides the corresponding top-level value; when empty, falls back to the top-level value.
+    nodeSelector: { }
+    tolerations: [ ]
+    affinity: { }
     # number of minutes to wait before cancelling the resync
     resyncTimeoutMinutes: null
     resyncOnInstall: true

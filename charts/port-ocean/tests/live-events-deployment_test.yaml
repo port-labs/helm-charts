@@ -90,3 +90,36 @@ tests:
             secretRef:
               name: rate-limiter-credentials
               optional: true
+
+  - it: keeps top-level scheduling and ignores workload.cron overrides
+    values:
+      - values/hybrid-cron.yaml
+    set:
+      nodeSelector:
+        pool: general
+      tolerations:
+        - key: workload
+          operator: Equal
+          value: general
+          effect: NoSchedule
+      workload:
+        cron:
+          nodeSelector:
+            pool: cron
+          tolerations:
+            - key: workload
+              operator: Equal
+              value: cron
+              effect: NoSchedule
+    asserts:
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            pool: general
+      - equal:
+          path: spec.template.spec.tolerations
+          value:
+            - key: workload
+              operator: Equal
+              value: general
+              effect: NoSchedule
