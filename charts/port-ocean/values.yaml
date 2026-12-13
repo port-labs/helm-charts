@@ -152,6 +152,7 @@ dnsPolicy: ClusterFirst  # valid values: ClusterFirst, ClusterFirstWithHostNet, 
 dnsConfig: { }  # e.g. { nameservers: ["8.8.8.8"], searches: ["ns1.svc.cluster.local"] }
 
 service:
+  # Only controls the Service and the container ports; resources and containerSecurityContext are applied either way.
   enabled: true
   type: ClusterIP
   port: 8000
