@@ -257,7 +257,7 @@ liveEvents:
   baseUrl: ""
   isRedisStreamConsumerEnabled: false
   redis:
-    # Name of the secret holding your Redis credentials. Required when isRedisStreamConsumerEnabled=true (rendering fails otherwise).
+    # Name of the secret holding your Redis credentials. Required when isRedisStreamConsumerEnabled=true.
     credentialsSecretName: ""
   worker:
     enabled: false
