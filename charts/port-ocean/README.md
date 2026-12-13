@@ -226,7 +226,7 @@ The following table lists the configuration parameters of the `port-ocean` chart
 | `probe.activeDeadlineSeconds` | Optional hard cap on probe Job duration in seconds. Unset = no limit. | `null` |
 | `probe.failedJobsHistoryLimit` | Failed probe Job history kept on the CronJob. | `1` |
 | `probe.successfulJobsHistoryLimit` | Successful probe Job history kept on the CronJob. | `1` |
-| `probe.annotations` | Extra pod annotations for probe Jobs (merged with `podAnnotations`). | `{}` |
+| `probe.annotations` | Extra pod annotations for probe Jobs (merged with `podAnnotations`; probe annotations win on duplicate keys). | `{}` |
 | `probe.extraEnv` | Extra environment variables for the probe container only. | `[]` |
 | `probe.resources` | Resource requests/limits for probe Jobs. Empty = inherit top-level `resources`. | `{}` |
 

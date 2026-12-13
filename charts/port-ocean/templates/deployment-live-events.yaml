@@ -58,7 +58,6 @@ spec:
       - name: {{ include "port-ocean.containerName" . }}
         imagePullPolicy: {{ .Values.imagePullPolicy }}
         image: {{ include "port-ocean.image" . }}
-        {{- if .Values.service.enabled }}
         securityContext:
           {{- if .Values.containerSecurityContext }}
           {{- toYaml .Values.containerSecurityContext | nindent 10 }}
@@ -67,6 +66,7 @@ spec:
           {{- if .Values.liveEvents.worker.resources }}
           {{- toYaml .Values.liveEvents.worker.resources | nindent 10 }}
           {{- end }}
+        {{- if .Values.service.enabled }}
         ports:
         - containerPort: {{.Values.liveEvents.service.port}}
           protocol: TCP
@@ -88,7 +88,7 @@ spec:
           {{- include "port-ocean.centralizedRateLimiterSecret" . | nindent 10 }}
           {{- if .Values.liveEvents.isRedisStreamConsumerEnabled }}
           - secretRef:
-              name: {{ .Values.liveEvents.redis.credentialsSecretName }}
+              name: {{ required "liveEvents.redis.credentialsSecretName is required when liveEvents.isRedisStreamConsumerEnabled=true" .Values.liveEvents.redis.credentialsSecretName | quote }}
               optional: true
           {{- end }}
         volumeMounts:

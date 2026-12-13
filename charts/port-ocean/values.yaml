@@ -251,7 +251,7 @@ liveEvents:
   baseUrl: ""
   isRedisStreamConsumerEnabled: false
   redis:
-    # Set this to the name of the secret holding your Redis credentials.
+    # Name of the secret holding your Redis credentials. Required when isRedisStreamConsumerEnabled=true (rendering fails otherwise).
     credentialsSecretName: ""
   worker:
     enabled: false
@@ -321,6 +321,7 @@ probe:
   kinds: [ ]
   failedJobsHistoryLimit: 1
   successfulJobsHistoryLimit: 1
+  # Extra pod template annotations for the probe CronJob only (merged with podAnnotations; probe wins on duplicate keys).
   annotations: { }
   extraEnv: [ ]
   resources: { }

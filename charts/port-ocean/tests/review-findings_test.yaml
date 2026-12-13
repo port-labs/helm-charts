@@ -1,0 +1,264 @@
+suite: Customer review findings (annotation precedence, DNS on jobs, service.enabled, live-events secret)
+templates:
+  - templates/deployment.yaml
+  - templates/deployment-live-events.yaml
+  - templates/actions-processor/deployment.yaml
+  - templates/cron-job/cron.yaml
+  - templates/cron-job/incremental-cron.yaml
+  - templates/cron-job/installation-resync-job.yml
+  - templates/probe/job.yaml
+tests:
+  # 1. cron annotations win over podAnnotations
+  - it: resync CronJob - workload.cron.annotations override podAnnotations on duplicate keys
+    template: templates/cron-job/cron.yaml
+    values:
+      - values/hybrid-cron.yaml
+    set:
+      podAnnotations: { foo: pod, only-pod: p }
+      workload.cron.annotations: { foo: cron, only-cron: c }
+    asserts:
+      - equal:
+          path: spec.jobTemplate.spec.template.metadata.annotations.foo
+          value: cron
+      - equal:
+          path: spec.jobTemplate.spec.template.metadata.annotations.only-pod
+          value: p
+      - equal:
+          path: spec.jobTemplate.spec.template.metadata.annotations.only-cron
+          value: c
+
+  - it: incremental CronJob - workload.cron.annotations override podAnnotations on duplicate keys
+    template: templates/cron-job/incremental-cron.yaml
+    values:
+      - values/hybrid-cron.yaml
+    set:
+      incrementalSync.enabled: true
+      podAnnotations: { foo: pod }
+      workload.cron.annotations: { foo: cron }
+    asserts:
+      - equal:
+          path: spec.jobTemplate.spec.template.metadata.annotations.foo
+          value: cron
+
+  - it: install resync Job - workload.cron.annotations override podAnnotations on duplicate keys
+    template: templates/cron-job/installation-resync-job.yml
+    values:
+      - values/hybrid-cron.yaml
+    set:
+      podAnnotations: { foo: pod }
+      workload.cron.annotations: { foo: cron }
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations.foo
+          value: cron
+
+  # 2. probe annotations win over podAnnotations
+  - it: probe CronJob - probe.annotations override podAnnotations on duplicate keys
+    template: templates/probe/job.yaml
+    values:
+      - values/probe-enabled.yaml
+    set:
+      podAnnotations: { foo: pod, only-pod: p }
+      probe.annotations: { foo: probe, only-probe: x }
+    asserts:
+      - equal:
+          path: spec.jobTemplate.spec.template.metadata.annotations.foo
+          value: probe
+      - equal:
+          path: spec.jobTemplate.spec.template.metadata.annotations.only-pod
+          value: p
+      - equal:
+          path: spec.jobTemplate.spec.template.metadata.annotations.only-probe
+          value: x
+
+  # 3. dnsPolicy / dnsConfig on all job pods
+  - it: resync CronJob renders dnsPolicy and dnsConfig
+    template: templates/cron-job/cron.yaml
+    values:
+      - values/hybrid-cron.yaml
+    set:
+      dnsPolicy: None
+      dnsConfig: { nameservers: ["8.8.8.8"] }
+    asserts:
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.dnsPolicy
+          value: None
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.dnsConfig.nameservers[0]
+          value: 8.8.8.8
+
+  - it: incremental CronJob renders dnsPolicy and dnsConfig
+    template: templates/cron-job/incremental-cron.yaml
+    values:
+      - values/hybrid-cron.yaml
+    set:
+      incrementalSync.enabled: true
+      dnsPolicy: None
+      dnsConfig: { nameservers: ["8.8.8.8"] }
+    asserts:
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.dnsPolicy
+          value: None
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.dnsConfig.nameservers[0]
+          value: 8.8.8.8
+
+  - it: install resync Job renders dnsPolicy and dnsConfig
+    template: templates/cron-job/installation-resync-job.yml
+    values:
+      - values/hybrid-cron.yaml
+    set:
+      dnsPolicy: None
+      dnsConfig: { nameservers: ["8.8.8.8"] }
+    asserts:
+      - equal:
+          path: spec.template.spec.dnsPolicy
+          value: None
+      - equal:
+          path: spec.template.spec.dnsConfig.nameservers[0]
+          value: 8.8.8.8
+
+  - it: probe CronJob renders dnsPolicy and dnsConfig
+    template: templates/probe/job.yaml
+    values:
+      - values/probe-enabled.yaml
+    set:
+      dnsPolicy: None
+      dnsConfig: { nameservers: ["8.8.8.8"] }
+    asserts:
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.dnsPolicy
+          value: None
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.dnsConfig.nameservers[0]
+          value: 8.8.8.8
+
+  - it: jobs default to dnsPolicy ClusterFirst and omit dnsConfig
+    template: templates/cron-job/cron.yaml
+    values:
+      - values/hybrid-cron.yaml
+    asserts:
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.dnsPolicy
+          value: ClusterFirst
+      - notExists:
+          path: spec.jobTemplate.spec.template.spec.dnsConfig
+
+  # 4. service.enabled=false keeps resources and securityContext, drops only ports
+  - it: main Deployment keeps resources and securityContext when service is disabled
+    template: templates/deployment.yaml
+    values:
+      - values/single.yaml
+    set:
+      service.enabled: false
+      resources.limits.cpu: 500m
+      containerSecurityContext.runAsNonRoot: true
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].resources.limits.cpu
+          value: 500m
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.runAsNonRoot
+          value: true
+      - notExists:
+          path: spec.template.spec.containers[0].ports
+
+  - it: main Deployment renders ports when service is enabled
+    template: templates/deployment.yaml
+    values:
+      - values/single.yaml
+    asserts:
+      - exists:
+          path: spec.template.spec.containers[0].ports
+
+  - it: live-events Deployment keeps resources and securityContext when service is disabled
+    template: templates/deployment-live-events.yaml
+    values:
+      - values/split.yaml
+    set:
+      service.enabled: false
+      liveEvents.worker.resources.limits.cpu: 500m
+      containerSecurityContext.runAsNonRoot: true
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].resources.limits.cpu
+          value: 500m
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.runAsNonRoot
+          value: true
+      - notExists:
+          path: spec.template.spec.containers[0].ports
+
+  - it: actions-processor Deployment keeps resources and securityContext when service is disabled
+    template: templates/actions-processor/deployment.yaml
+    values:
+      - values/split.yaml
+    set:
+      service.enabled: false
+      actionsProcessor.worker.resources.limits.cpu: 500m
+      containerSecurityContext.runAsNonRoot: true
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].resources.limits.cpu
+          value: 500m
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.runAsNonRoot
+          value: true
+      - notExists:
+          path: spec.template.spec.containers[0].ports
+
+  - it: resync CronJob keeps resources and securityContext when service is disabled
+    template: templates/cron-job/cron.yaml
+    values:
+      - values/hybrid-cron.yaml
+    set:
+      service.enabled: false
+      resources.limits.cpu: 500m
+      containerSecurityContext.runAsNonRoot: true
+    asserts:
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.containers[0].resources.limits.cpu
+          value: 500m
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.containers[0].securityContext.runAsNonRoot
+          value: true
+      - notExists:
+          path: spec.jobTemplate.spec.template.spec.containers[0].ports
+
+  # 5. no secretRef with an empty name for the live-events redis stream consumer
+  - it: live-events Deployment fails to render when the consumer is enabled without credentialsSecretName
+    template: templates/deployment-live-events.yaml
+    values:
+      - values/split.yaml
+    set:
+      liveEvents.isRedisStreamConsumerEnabled: true
+    asserts:
+      - failedTemplate:
+          errorMessage: "liveEvents.redis.credentialsSecretName is required when liveEvents.isRedisStreamConsumerEnabled=true"
+
+  - it: live-events Deployment renders without the redis secretRef when the consumer is disabled
+    template: templates/deployment-live-events.yaml
+    values:
+      - values/split.yaml
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].envFrom
+          content:
+            secretRef:
+              name: ""
+              optional: true
+
+  - it: live-events Deployment renders the redis secretRef when credentialsSecretName is set
+    template: templates/deployment-live-events.yaml
+    values:
+      - values/split.yaml
+    set:
+      liveEvents.isRedisStreamConsumerEnabled: true
+      liveEvents.redis.credentialsSecretName: my-redis-secret
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].envFrom
+          content:
+            secretRef:
+              name: my-redis-secret
+              optional: true

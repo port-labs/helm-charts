@@ -33,7 +33,7 @@ spec:
         metadata:
           {{- $podAnnotations := .Values.podAnnotations | default dict }}
           {{- $probeAnnotations := (.Values.probe.annotations | default dict) }}
-          {{- $annotations := merge (dict) $podAnnotations $probeAnnotations }}
+          {{- $annotations := merge (dict) $probeAnnotations $podAnnotations }}
           {{- with $annotations }}
           annotations:
             {{- toYaml . | nindent 12 }}
@@ -145,6 +145,11 @@ spec:
                         - key: crt
                           path: cert.crt
             {{- end }}
+          dnsPolicy: {{ .Values.dnsPolicy }}
+          {{- with .Values.dnsConfig }}
+          dnsConfig:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           {{- with .Values.hostAliases }}
           hostAliases:
             {{- toYaml . | nindent 12 }}

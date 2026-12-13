@@ -55,7 +55,6 @@ spec:
       - name: {{ include "port-ocean.containerName" . }}
         imagePullPolicy: {{ .Values.imagePullPolicy }}
         image: {{ include "port-ocean.image" . }}
-        {{- if .Values.service.enabled }}
         securityContext:
           {{- if .Values.containerSecurityContext }}
           {{- toYaml .Values.containerSecurityContext | nindent 10 }}
@@ -64,6 +63,7 @@ spec:
           {{- if .Values.resources }}
           {{- toYaml .Values.resources | nindent 10 }}
           {{- end }}
+        {{- if .Values.service.enabled }}
         ports:
         - containerPort: {{.Values.service.port}}
           protocol: TCP
