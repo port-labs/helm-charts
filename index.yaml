@@ -2642,6 +2642,23 @@ entries:
   port-ocean:
   - apiVersion: v2
     appVersion: 0.1.0
+    created: "2026-12-13T13:44:15.430432502Z"
+    description: A Helm chart for Port Ocean integrations
+    digest: a55bd7afe7e4c924ac3d912e95ba9dce0ea1ad5913fad406196b82a2d8e6de37
+    home: https://getport.io/
+    icon: https://port-graphical-assets.s3.eu-west-1.amazonaws.com/Port+Logo.svg
+    maintainers:
+    - email: support@getport.io
+      name: Port
+    name: port-ocean
+    sources:
+    - https://github.com/port-labs/port-ocean
+    type: application
+    urls:
+    - https://github.com/port-labs/helm-charts/releases/download/port-ocean-0.25.0/port-ocean-0.25.0.tgz
+    version: 0.25.0
+  - apiVersion: v2
+    appVersion: 0.1.0
     created: "2026-12-13T10:00:06.876437377Z"
     description: A Helm chart for Port Ocean integrations
     digest: d5306052be43189522765b0e37917dc1ae84b0be0c6fe31ca5dc07b1d39b7b85
@@ -5487,4 +5504,4 @@ entries:
     urls:
     - https://github.com/port-labs/helm-charts/releases/download/port-ocean-0.1.0/port-ocean-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-13T10:00:06.876838968Z"
+generated: "2026-12-13T13:44:15.430849142Z"
