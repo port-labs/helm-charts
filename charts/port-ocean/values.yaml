@@ -152,6 +152,7 @@ dnsPolicy: ClusterFirst  # valid values: ClusterFirst, ClusterFirstWithHostNet, 
 dnsConfig: { }  # e.g. { nameservers: ["8.8.8.8"], searches: ["ns1.svc.cluster.local"] }
 
 service:
+  # Only controls the Service and the container ports; resources and containerSecurityContext are applied either way.
   enabled: true
   type: ClusterIP
   port: 8000
@@ -256,7 +257,7 @@ liveEvents:
   baseUrl: ""
   isRedisStreamConsumerEnabled: false
   redis:
-    # Set this to the name of the secret holding your Redis credentials.
+    # Name of the secret holding your Redis credentials. Required when isRedisStreamConsumerEnabled=true.
     credentialsSecretName: ""
   worker:
     enabled: false
@@ -326,6 +327,7 @@ probe:
   kinds: [ ]
   failedJobsHistoryLimit: 1
   successfulJobsHistoryLimit: 1
+  # Extra pod template annotations for the probe CronJob only (merged with podAnnotations; probe wins on duplicate keys).
   annotations: { }
   extraEnv: [ ]
   resources: { }

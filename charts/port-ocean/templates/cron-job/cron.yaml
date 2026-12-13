@@ -34,7 +34,7 @@ spec:
         metadata:
           {{- $podAnnotations := .Values.podAnnotations | default dict }}
           {{- $cronAnnotations := (.Values.workload.cron.annotations | default dict) }}
-          {{- $annotations := merge (dict) $podAnnotations $cronAnnotations }}
+          {{- $annotations := merge (dict) $cronAnnotations $podAnnotations }}
           {{- with $annotations }}
           annotations:
             {{- toYaml . | nindent 12 }}
@@ -199,7 +199,6 @@ spec:
           - name: {{ include "port-ocean.containerName" . }}
             imagePullPolicy: {{ .Values.imagePullPolicy }}
             image: {{ include "port-ocean.image" . }}
-            {{- if .Values.service.enabled }}
             securityContext:
               {{- if .Values.containerSecurityContext }}
               {{- toYaml .Values.containerSecurityContext | nindent 14 }}
@@ -208,6 +207,7 @@ spec:
               {{- if .Values.resources }}
               {{- toYaml .Values.resources | nindent 14 }}
               {{- end }}
+            {{- if .Values.service.enabled }}
             ports:
             - containerPort: {{.Values.service.port}}
               protocol: TCP
@@ -267,6 +267,11 @@ spec:
                         - key: crt
                           path: cert.crt
             {{- end }}
+          dnsPolicy: {{ .Values.dnsPolicy }}
+          {{- with .Values.dnsConfig }}
+          dnsConfig:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           {{- with .Values.hostAliases }}
           hostAliases:
             {{- toYaml . | nindent 12 }}

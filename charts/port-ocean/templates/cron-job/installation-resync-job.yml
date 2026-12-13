@@ -26,7 +26,7 @@ spec:
     metadata:
       {{- $podAnnotations := .Values.podAnnotations | default dict }}
       {{- $cronAnnotations := (.Values.workload.cron.annotations | default dict) }}
-      {{- $annotations := merge (dict) $podAnnotations $cronAnnotations }}
+      {{- $annotations := merge (dict) $cronAnnotations $podAnnotations }}
       {{- with $annotations }}
       annotations:
         {{- toYaml . | nindent 8 }}
@@ -60,6 +60,11 @@ spec:
           args:
             - kubectl create job --from=cronjob/{{ include "port-ocean.cronJobName" . }} init-sync-{{ $jobName }} --token=$TOKEN
       restartPolicy: Never
+      dnsPolicy: {{ .Values.dnsPolicy }}
+      {{- with .Values.dnsConfig }}
+      dnsConfig:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       {{- with .Values.hostAliases }}
       hostAliases:
         {{- toYaml . | nindent 8 }}

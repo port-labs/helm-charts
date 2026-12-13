@@ -32,7 +32,7 @@ spec:
         metadata:
           {{- $podAnnotations := .Values.podAnnotations | default dict }}
           {{- $cronAnnotations := (.Values.workload.cron.annotations | default dict) }}
-          {{- $annotations := merge (dict) $podAnnotations $cronAnnotations }}
+          {{- $annotations := merge (dict) $cronAnnotations $podAnnotations }}
           {{- with $annotations }}
           annotations:
             {{- toYaml . | nindent 12 }}
@@ -125,6 +125,11 @@ spec:
                         - key: crt
                           path: cert.crt
             {{- end }}
+          dnsPolicy: {{ .Values.dnsPolicy }}
+          {{- with .Values.dnsConfig }}
+          dnsConfig:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           {{- with .Values.hostAliases }}
           hostAliases:
             {{- toYaml . | nindent 12 }}
