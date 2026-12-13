@@ -1,0 +1,76 @@
+suite: Installation resync Job
+templates:
+  - templates/cron-job/installation-resync-job.yml
+tests:
+  - it: falls back to top-level nodeSelector and tolerations when workload.cron overrides are empty
+    values:
+      - values/hybrid-cron.yaml
+    set:
+      nodeSelector:
+        pool: general
+      tolerations:
+        - key: workload
+          operator: Equal
+          value: general
+          effect: NoSchedule
+    asserts:
+      - hasDocuments:
+          count: 1
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            pool: general
+      - equal:
+          path: spec.template.spec.tolerations
+          value:
+            - key: workload
+              operator: Equal
+              value: general
+              effect: NoSchedule
+
+  - it: overrides top-level nodeSelector, tolerations, and affinity with workload.cron settings
+    values:
+      - values/hybrid-cron.yaml
+    set:
+      nodeSelector:
+        pool: general
+      tolerations:
+        - key: workload
+          operator: Equal
+          value: general
+          effect: NoSchedule
+      workload:
+        cron:
+          nodeSelector:
+            pool: cron
+          tolerations:
+            - key: workload
+              operator: Equal
+              value: cron
+              effect: NoSchedule
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                  - matchExpressions:
+                      - key: tier
+                        operator: In
+                        values:
+                          - cron
+    asserts:
+      - hasDocuments:
+          count: 1
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            pool: cron
+      - equal:
+          path: spec.template.spec.tolerations
+          value:
+            - key: workload
+              operator: Equal
+              value: cron
+              effect: NoSchedule
+      - equal:
+          path: spec.template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].values[0]
+          value: cron
